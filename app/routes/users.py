@@ -183,7 +183,7 @@ async def download_playlist(
     return PlainTextResponse(
         content=playlist.content,
         media_type="audio/x-mpegurl",
-        headers={"Content-Disposition": playlist.content_disposition},
+        headers={"Content-Disposition": playlist.content_disposition, "Cache-Control": "private, no-store"},
     )
 
 

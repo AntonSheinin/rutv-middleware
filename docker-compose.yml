@@ -4,7 +4,7 @@ services:
     build: .
     container_name: rutv-middleware
     ports:
-      - "8080:8080"
+      - "${MIDDLEWARE_HTTP_BIND:-8080}:8080"
     env_file:
       - .env
     extra_hosts:

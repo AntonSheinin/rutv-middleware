@@ -1,9 +1,10 @@
 import logging
 import sys
 from functools import lru_cache
+from urllib.parse import urlsplit
 
 from httpx import InvalidURL, URL
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import AnyHttpUrl, Field, SecretStr, ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Time constants (seconds)
@@ -39,6 +40,7 @@ class Settings(BaseSettings):
     # Security
     secret_key: str = Field(min_length=1)
     session_timeout: int
+    session_cookie_secure: bool = False
     integration_api_key: str | None = None
 
     # Flussonic
@@ -119,6 +121,35 @@ class Settings(BaseSettings):
 
     # Server
     base_url: str = Field(min_length=1)
+    legacy_playlist_base_url: AnyHttpUrl | None = None
+    https_playlist_base_url: AnyHttpUrl | None = None
+
+    @property
+    def local_logo_origin(self) -> str | None:
+        try:
+            base = urlsplit(self.base_url)
+            if base.scheme not in {"http", "https"} or not base.hostname:
+                return None
+        except ValueError:
+            return None
+        return f"{base.scheme}://{base.netloc.rsplit('@', 1)[-1]}"
+
+    @field_validator("legacy_playlist_base_url", "https_playlist_base_url")
+    @classmethod
+    def validate_playlist_origin(cls, value: AnyHttpUrl | None, info: ValidationInfo) -> AnyHttpUrl | None:
+        if value is None:
+            return None
+        if (
+            value.username is not None
+            or value.password is not None
+            or value.path != "/"
+            or value.query is not None
+            or value.fragment is not None
+        ):
+            raise ValueError("Use a playlist origin with no credentials, path, query, or fragment")
+        if info.field_name == "https_playlist_base_url" and value.scheme != "https":
+            raise ValueError("Use an HTTPS origin for HTTPS_PLAYLIST_BASE_URL")
+        return value
 
     # Pagination
     pagination_default_per_page: int
@@ -154,7 +185,7 @@ def setup_logging() -> None:
     )
 
     # Configure uvicorn loggers to use the same format
-    for logger_name in ["uvicorn", "uvicorn.access", "uvicorn.error"]:
+    for logger_name in ["uvicorn", "uvicorn.error"]:
         uvicorn_logger = logging.getLogger(logger_name)
         uvicorn_logger.handlers = []
         handler = logging.StreamHandler(sys.stdout)

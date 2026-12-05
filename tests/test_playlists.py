@@ -86,6 +86,7 @@ async def test_rename_updates_all_playlist_outputs_without_auth_sync(db_session,
     assert preview.json()["data"]["filename"] == "Новости_12.m3u8"
     assert preview.json()["data"]["channel_count"] == 1
     assert public.headers["content-disposition"] == download.headers["content-disposition"]
+    assert download.headers["cache-control"] == "private, no-store"
     assert "filename*=UTF-8''" + quote("Новости_12.m3u8") in public.headers["content-disposition"]
     assert personal.json()["data"]["playlist_name"] == "Новости_12"
 

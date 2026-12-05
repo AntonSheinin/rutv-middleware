@@ -7,6 +7,7 @@ interface UserDetailHeaderProps {
   isEdit: boolean;
   userName?: string;
   playlistUrl: string;
+  httpsPlaylistUrl?: string;
   onOpenPreview: () => void;
   onDownloadPlaylist: () => void;
 }
@@ -15,6 +16,7 @@ export function UserDetailHeader({
   isEdit,
   userName,
   playlistUrl,
+  httpsPlaylistUrl,
   onOpenPreview,
   onDownloadPlaylist,
 }: UserDetailHeaderProps) {
@@ -35,6 +37,14 @@ export function UserDetailHeader({
                   value={playlistUrl}
                   className="bg-muted text-xs font-mono text-muted-foreground"
                 />
+                {httpsPlaylistUrl && (
+                  <Input
+                    label="HTTPS Playlist URL"
+                    readOnly
+                    value={httpsPlaylistUrl}
+                    className="bg-muted text-xs font-mono text-muted-foreground"
+                  />
+                )}
               </div>
               <Button variant="secondary" type="button" onClick={onOpenPreview}>
                 Preview Playlist

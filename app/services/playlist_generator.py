@@ -8,7 +8,14 @@ from app.models import Channel, User
 class PlaylistGenerator:
     """Service for generating M3U8 playlists."""
 
-    def generate(self, user: User, channels: list[Channel], *, require_absolute_urls: bool = False) -> str:
+    def generate(
+        self,
+        user: User,
+        channels: list[Channel],
+        *,
+        require_absolute_urls: bool = False,
+        logo_base_url: str | None = None,
+    ) -> str:
         """
         Generate M3U8 playlist content for a user.
 
@@ -20,7 +27,7 @@ class PlaylistGenerator:
         lines = ["#EXTM3U"]
 
         settings = get_settings()
-        logo_base_url = settings.base_url.rstrip("/")
+        legacy_logo_base_url = settings.base_url.rstrip("/")
 
         for channel in channels:
             # Build EXTINF attributes
@@ -50,7 +57,9 @@ class PlaylistGenerator:
 
             # tvg-logo (base64 or URL)
             if channel.tvg_logo:
-                logo_url = self._build_logo_url(channel.tvg_logo, logo_base_url)
+                logo_url = self._build_logo_url(channel.tvg_logo, legacy_logo_base_url)
+                if logo_base_url and logo_url.startswith(f"{legacy_logo_base_url}/media/logos/"):
+                    logo_url = f"{logo_base_url}{logo_url[len(legacy_logo_base_url):]}"
                 if logo_url:
                     if require_absolute_urls and not logo_url.lower().startswith("data:"):
                         self._validate_http_url(logo_url)

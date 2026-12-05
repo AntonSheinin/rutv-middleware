@@ -94,11 +94,10 @@ jobs:
           sudo docker compose pull rutv-middleware rutv-middleware-mcp
           sudo docker compose up -d --wait postgres
           sudo docker compose run --rm --no-deps -T rutv-middleware alembic upgrade head </dev/null
-          sudo docker compose up -d --no-build --force-recreate rutv-middleware
+          sudo docker compose up -d --wait --wait-timeout 60 --no-build --force-recreate rutv-middleware
           sudo docker compose up -d --no-build --force-recreate rutv-middleware-mcp
 
           sudo docker compose ps
-          curl -fsS http://localhost:8080/health
 
           mcp_status=""
           for attempt in $(seq 1 15); do

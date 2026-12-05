@@ -4,6 +4,10 @@
 
 ### Added
 
+- Added deployment support for restricted admin and API access over HTTPS at
+  `middleware.rutv.co.il` and optional HTTPS playlist links at
+  `playlists.rutv.co.il`. Existing customer devices can keep their saved HTTP
+  playlist URLs.
 - Added separate Auth and Proxy Portal sync indicators to the users table and
   account details, with **Sync Auth** and **Sync Portal** retry actions.
 - Added direct Portal Proxy synchronization for account changes, playlist
@@ -43,6 +47,8 @@
 
 ### Fixed
 
+- Admin playlist downloads and previews of locally hosted channel logos work
+  when the admin UI is served over HTTPS.
 - Deployments now complete database migrations before starting the updated
   middleware and MCP services.
 - Fixed Auth retries failing to clear a removed validity date and token rotation

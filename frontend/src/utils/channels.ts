@@ -18,3 +18,30 @@ export function formatChannelSecondary(channel: ChannelLike): string {
 export function formatChannelOptionLabel(channel: ChannelLike): string {
   return `${formatChannelPrimary(channel)} [${formatStreamSource(channel.source)}]`;
 }
+
+export function channelLogoSrc(value: string): string {
+  if (!/^http:\/\//i.test(value.trim())) return value;
+
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return value;
+  }
+
+  if (!url.pathname.startsWith("/media/logos/") || url.username || url.password) return value;
+
+  const localBases = document.querySelectorAll<HTMLMetaElement>(
+    'meta[name="local-logo-base-url"], meta[name="legacy-playlist-base-url"]',
+  );
+  for (const { content } of localBases) {
+    try {
+      if (new URL(content).origin === url.origin) {
+        return `${url.pathname}${url.search}${url.hash}`;
+      }
+    } catch {
+      continue;
+    }
+  }
+  return value;
+}

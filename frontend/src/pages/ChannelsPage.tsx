@@ -39,6 +39,7 @@ import { SortableHeader } from "../components/table/SortableHeader";
 import { ResizableHeader } from "../components/table/ResizableHeader";
 import type { ChannelResponse, ChannelBulkUpdateItem, StreamSource } from "../api/types";
 import {
+  channelLogoSrc,
   formatChannelPrimary,
   formatChannelSecondary,
   formatStreamSource,
@@ -628,7 +629,7 @@ export function ChannelsPage() {
                           aria-label={`Edit logo for ${ch.display_name || ch.stream_name}`}
                         >
                           <img
-                            src={currentLogo}
+                            src={channelLogoSrc(currentLogo)}
                             className="h-9 w-9 object-contain"
                             alt=""
                           />
@@ -782,7 +783,7 @@ export function ChannelsPage() {
                 <div className="flex h-32 w-32 items-center justify-center rounded-lg border-2 border-dashed border-input bg-muted text-muted-foreground">No logo</div>
               ) : (
                 <img
-                  src={logoFilePreview || logoUrl}
+                  src={channelLogoSrc(logoFilePreview || logoUrl)}
                   className="h-32 w-32 rounded-lg border border-border bg-muted object-contain"
                   alt="Channel logo preview"
                 />
@@ -864,7 +865,7 @@ export function ChannelsPage() {
               <label className={fieldLabelClass}>Logo</label>
               <div className="mt-1 flex flex-wrap items-center gap-4">
                 {!editLogoRemoved && editLogoPreview && (
-                  <img src={editLogoPreview} className="h-16 w-16 rounded border border-border bg-muted object-contain" alt="Edit logo preview" />
+                  <img src={channelLogoSrc(editLogoPreview)} className="h-16 w-16 rounded border border-border bg-muted object-contain" alt="Edit logo preview" />
                 )}
                 <input ref={editLogoFileRef} type="file" accept="image/*" className="hidden" onChange={(e) => {
                   const f = e.target.files?.[0];

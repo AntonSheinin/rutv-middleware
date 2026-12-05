@@ -28,6 +28,7 @@ async def login(
         key="session_id",
         value=token,
         max_age=settings.session_timeout,
+        secure=settings.session_cookie_secure,
         httponly=True,
         samesite="lax",
     )
@@ -36,9 +37,9 @@ async def login(
 
 
 @router.post("/logout", response_model=MessageResponse)
-async def logout(response: Response) -> MessageResponse:
+async def logout(response: Response, settings: AppSettings) -> MessageResponse:
     """Logout and clear session cookie."""
-    response.delete_cookie(key="session_id")
+    response.delete_cookie(key="session_id", secure=settings.session_cookie_secure, httponly=True)
     return MessageResponse(message="Logged out successfully")
 
 

@@ -34,7 +34,7 @@ import {
 } from "../components/users/UserDetailModals";
 import { ApiError } from "../api/client";
 import type { UserSaveResponse } from "../api/types";
-import { buildPlaylistUrl } from "../utils/playlist";
+import { buildPlaylistUrls } from "../utils/playlist";
 import { buildUserUpdate } from "../utils/userForm";
 import { formatDate, parseLocalDate } from "../utils/formatters";
 import { formatChannelOptionLabel } from "../utils/channels";
@@ -193,7 +193,8 @@ export function UserDetailPage() {
     return () => window.clearTimeout(timeout);
   }, [user]);
 
-  const playlistUrl = user ? buildPlaylistUrl(user.playlist_name) : "";
+  const playlistUrls = user ? buildPlaylistUrls(user.playlist_name) : undefined;
+  const playlistUrl = playlistUrls?.legacyUrl ?? "";
 
   const onSubmit = useCallback(async (e: FormEvent) => {
     e.preventDefault();
@@ -282,8 +283,8 @@ export function UserDetailPage() {
   }
 
   function downloadPlaylist() {
-    if (playlistUrl) {
-      window.open(playlistUrl, "_blank");
+    if (user) {
+      window.open(`/api/v1/users/${user.id}/playlist`, "_blank", "noopener");
     }
   }
 
@@ -332,6 +333,7 @@ export function UserDetailPage() {
         isEdit={isEdit}
         userName={user ? `${user.last_name} ${user.first_name}` : undefined}
         playlistUrl={playlistUrl}
+        httpsPlaylistUrl={playlistUrls?.httpsUrl}
         onOpenPreview={() => setPreviewOpen(true)}
         onDownloadPlaylist={downloadPlaylist}
       />

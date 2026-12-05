@@ -1,0 +1,13 @@
+services:
+  rutv-middleware:
+    image: "${RUTV_ROLLBACK_IMAGE:?Set RUTV_ROLLBACK_IMAGE to the recorded image digest}"
+    # Import older apps before Uvicorn configures logging so they cannot restore
+    # the access logger after it is turned off.
+    command:
+      - python
+      - -c
+      - |
+        import uvicorn
+        from app.main import app
+
+        uvicorn.run(app, host="0.0.0.0", port=8080, access_log=False, log_config=None)

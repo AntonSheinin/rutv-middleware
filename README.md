@@ -105,6 +105,22 @@ After deployment, verify an existing playlist and an authenticated MCP read.
 Compare the PostgreSQL volume, Alembic revision, and record counts with the
 pre-deploy snapshot.
 
+## HTTPS deployment
+
+| Endpoint | Access |
+| --- | --- |
+| Existing HTTP IP or hostname and port | Existing customer playlists and logos. Devices keep their saved URLs. |
+| `https://playlists.rutv.co.il` | Public HTTPS playlists and their local logos. |
+| `https://middleware.rutv.co.il` | Restricted admin UI and API. Integration API requests still require `X-API-Key`. |
+
+The admin UI keeps showing the existing HTTP playlist URL by default when
+`LEGACY_PLAYLIST_BASE_URL` is set. Set `HTTPS_PLAYLIST_BASE_URL` to show the
+optional HTTPS link alongside it. Admin downloads use the authenticated
+endpoint on the admin hostname.
+
+The [HTTPS runbook](deploy/nginx/README.md) covers certificates, access rules,
+the legacy listener handoff, device checks, and rollback.
+
 ## Development Setup
 
 1. Install Python 3.12+ and uv:
@@ -500,6 +516,11 @@ Each stream provider can be configured independently.
 | `RUTV_SITE_URL` | RUTV site base URL | Required |
 | `RUTV_STATS_TOKEN` | RUTV stats token sent in `X-Stats-Token` | Required |
 | `BASE_URL` | Public RuTV Middleware base URL, including port when needed | Required |
+| `LEGACY_PLAYLIST_BASE_URL` | Existing HTTP origin shown as the default customer playlist URL | Browser origin if unset |
+| `HTTPS_PLAYLIST_BASE_URL` | Optional HTTPS origin shown as the second customer playlist URL | Unset |
+| `SESSION_COOKIE_SECURE` | Set the `Secure` flag on the admin session cookie | `false` |
+| `MIDDLEWARE_HTTP_BIND` | Compose host bind for the application, with an optional host IP before the port | `8080` |
+| `FORWARDED_ALLOW_IPS` | Uvicorn proxy peers trusted to set forwarded client and scheme headers | `127.0.0.1` |
 | `RUTV_MIDDLEWARE_API_URL` | RuTV Middleware base URL used by the MCP server | http://127.0.0.1:8080 |
 | `RUTV_MIDDLEWARE_API_KEY` | Integration API key used by the MCP server outside Docker Compose | Defaults to `${INTEGRATION_API_KEY}` in Compose |
 | `MCP_HOST` | MCP server bind address | 127.0.0.1 |
